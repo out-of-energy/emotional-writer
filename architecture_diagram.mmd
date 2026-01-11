@@ -1,0 +1,43 @@
+```mermaid
+graph TD
+    subgraph Frontend["Frontend (Next.js)"]
+        A[User Interface]
+        B[React Components]
+        C[State Management]
+    end
+
+    subgraph Backend["Backend (FastAPI)"]
+        D[API Endpoints]
+        E[Enhanced Workflow Engine]
+        F[Fallback Session Manager]
+        G[Enhanced Memory Module]
+        H[Context Manager]
+    end
+
+    subgraph External["External Services"]
+        I[DeepSeek API]
+        J[Redis]
+        K[ChromaDB]
+    end
+
+    %% Connections
+    A -->|HTTP Requests| D
+    D --> E
+    E --> F
+    E --> G
+    E --> H
+    H -->|Build Context| I
+    F -->|Primary Storage| J
+    F -->|Fallback Storage| F["In-Memory Storage"]
+    G -->|Vector Storage| K
+    I -->|AI Responses| E
+
+    %% Styling
+    classDef frontend fill:#4CAF50,stroke:#388E3C,color:white;
+    classDef backend fill:#2196F3,stroke:#0D47A1,color:white;
+    classDef external fill:#FF9800,stroke:#E65100,color:white;
+
+    class A,B,C frontend
+    class D,E,F,G,H backend
+    class I,J,K external
+```

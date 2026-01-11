@@ -42,6 +42,98 @@ emotional-writer/
 └── README.md         # This file
 ```
 
+### System Architecture Diagram
+
+```mermaid
+graph TD
+    subgraph Frontend["Frontend (Next.js)"]
+        A[User Interface]
+        B[React Components]
+        C[State Management]
+    end
+
+    subgraph Backend["Backend (FastAPI)"]
+        D[API Endpoints]
+        E[Enhanced Workflow Engine]
+        F[Fallback Session Manager]
+        G[Enhanced Memory Module]
+        H[Context Manager]
+    end
+
+    subgraph External["External Services"]
+        I[DeepSeek API]
+        J[Redis]
+        K[ChromaDB]
+    end
+
+    %% Connections
+    A -->|HTTP Requests| D
+    D --> E
+    E --> F
+    E --> G
+    E --> H
+    H -->|Build Context| I
+    F -->|Primary Storage| J
+    F -->|Fallback Storage| F["In-Memory Storage"]
+    G -->|Vector Storage| K
+    I -->|AI Responses| E
+
+    %% Styling
+    classDef frontend fill:#4CAF50,stroke:#388E3C,color:white;
+    classDef backend fill:#2196F3,stroke:#0D47A1,color:white;
+    classDef external fill:#FF9800,stroke:#E65100,color:white;
+
+    class A,B,C frontend
+    class D,E,F,G,H backend
+    class I,J,K external
+```
+
+### User Interaction Sequence Diagram
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Frontend
+    participant Backend
+    participant Workflow
+    participant SessionMgr
+    participant MemoryModule
+    participant ContextMgr
+    participant LLM
+
+    User->>Frontend: 输入主题/消息
+    Frontend->>Backend: POST /chat (完整消息历史)
+    Backend->>Workflow: process(session_id, messages, preferences)
+
+    alt 新会话
+        Workflow->>SessionMgr: get_session(session_id)
+        SessionMgr-->>Workflow: null
+        Workflow->>SessionMgr: 创建新会话状态(ANCHOR)
+    else 现有会话
+        Workflow->>SessionMgr: get_session(session_id)
+        SessionMgr-->>Workflow: 会话状态
+    end
+
+    Workflow->>Workflow: 确定当前步骤
+    Workflow->>MemoryModule: get_rag_context(session_id, current_step, messages)
+    MemoryModule->>ChromaDB: 查询相关记忆
+    ChromaDB-->>MemoryModule: 相关记忆内容
+    MemoryModule-->>Workflow: RAG上下文
+
+    Workflow->>ContextMgr: build_context(system_prompt, messages, rag_context)
+    ContextMgr-->>Workflow: 格式化消息列表
+
+    Workflow->>LLM: 调用DeepSeek API
+    LLM-->>Workflow: AI响应
+
+    Workflow->>Workflow: 更新会话状态
+    Workflow->>SessionMgr: save_session(session_id, state)
+
+    Workflow-->>Backend: 处理结果
+    Backend-->>Frontend: JSON响应
+    Frontend->>User: 显示AI回复和当前步骤
+```
+
 ## Prerequisites
 
 - Python 3.8+
